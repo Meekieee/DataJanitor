@@ -29,6 +29,16 @@ Developed using Object-Oriented Programming (OOP) principles, DataJanitor aims t
 - Python 3.9+
 - Pandas
 
+## Quick start
+```python
+from datakit import Dataset, Cleaner, Analyzer, Filterer, CSVExporter
+
+ds = Dataset("data/students.csv")
+print(ds.preview())
+
+Cleaner(ds).remove_duplicates()
+print(Analyzer(ds).mean("Grade"))
+
 ```PACKAGE STRUCTURE:
 DataJanitor/
 │
@@ -54,5 +64,8 @@ DataJanitor/
 ├── README.md
 ├── LICENSE
 ├── requirements.txt
-└── .gitignore```
+└── .gitignore
+
+### Run tests
+python -m pytest
 

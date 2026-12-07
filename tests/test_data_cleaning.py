@@ -60,13 +60,13 @@ def test_impute_column_invalid_strategy(sample_cleaner):
 
 
 def test_remove_duplicates(sample_cleaner):
-    cleaned = sample_cleaner.remove_duplicates(subset=["Name", "Age"])
+    cleaned = sample_cleaner.trim_strings(columns="Name").remove_duplicates(subset=["Name", "Age"])
     result = cleaned.get_data()
 
     assert len(result) == 3
 
 
-def test_clean_column_names(sample_cleaner):
+def test_clean_column_names():
     data = pd.DataFrame({" First Name ": [1], "Total Score": [2]})
     cleaner = DataCleaner(Dataset(data))
 
@@ -85,6 +85,7 @@ def test_convert_type(sample_cleaner):
     cleaned = sample_cleaner.drop_missing(columns="Score").convert_type("Score", int)
     result = cleaned.get_data()
 
+    assert result["Score"].tolist() == [85, 90, 85]
     assert pd.api.types.is_integer_dtype(result["Score"])
 
 

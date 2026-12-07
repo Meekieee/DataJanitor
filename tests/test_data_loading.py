@@ -1,23 +1,19 @@
-
 import pandas as pd
 import pytest
 
-from Data_Cleaning.data_loading import Dataset
+from DataJanitor.data_loading import Dataset
 
 @pytest.fixture
 def sample_dataset():
     data = pd.DataFrame({
         "Name": ["Michael", "James", "Claire"],
         "Age": [20, 21, 19],
-        "Score": [95, 88, 92]
-    })
+        "Score": [95, 88, 92]})
 
     return Dataset(data)
 
-
 def test_dataset_initialization(sample_dataset):
     assert isinstance(sample_dataset.get_data(), pd.DataFrame)
-
 
 def test_preview(sample_dataset):
     result = sample_dataset.preview(2)
@@ -60,8 +56,7 @@ def test_load_csv(tmp_path):
 
     data = pd.DataFrame({
         "Name": ["Michael", "James"],
-        "Score": [95, 88]
-    })
+        "Score": [95, 88]})
 
     data.to_csv(file_path, index=False)
 

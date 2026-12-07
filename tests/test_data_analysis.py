@@ -2,8 +2,8 @@
 import pandas as pd
 import pytest
 
-from Data_Cleaning.data_loading import Dataset
-from Data_Cleaning.data_analysis import Analyzer
+from DataJanitor.data_loading import Dataset
+from DataJanitor.data_analysis import Analyzer
 
 
 @pytest.fixture

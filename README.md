@@ -29,7 +29,7 @@ Developed using Object-Oriented Programming (OOP) principles, DataJanitor aims t
 - Python 3.9+
 - Pandas
 
-PACKAGE STRUCTURE:
+'''PACKAGE STRUCTURE:
 DataJanitor/
 │
 ├── DataJanitor/
@@ -54,5 +54,5 @@ DataJanitor/
 ├── README.md
 ├── LICENSE
 ├── requirements.txt
-└── .gitignore
+└── .gitignore'''
 

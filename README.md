@@ -17,6 +17,42 @@ Developed using Object-Oriented Programming (OOP) principles, DataJanitor aims t
 - Data Filtering
 - Data Exporting
 
+| Features | Header 2 | Header 3 |
+| --- | --- | --- |
+| Data Loading | Row 1, Col 2 | Row 1, Col 3 |
+| Data Cleaning | Row 2, Col 2 | Row 2, Col 3 |
+| Basic Statistical Analysis | Row 1, Col 2 | Row 1, Col 3 |
+| Data Filtering | Row 2, Col 2 | Row 2, Col 3 |
+| Data Exporting | Row 1, Col 2 | Row 1, Col 3 |
+
 ### Requirements
 - Python 3.9+
 - Pandas
+
+PACKAGE STRUCTURE:
+DataJanitor/
+│
+├── DataJanitor/
+│ ├── __init__.py
+│ ├── data_loading.py
+│ ├── data_cleaning.py
+│ ├── data_analysis.py
+│ ├── data_filtering.py
+│ └── data_exporting.py
+│
+├── tests/
+│ ├── test_data_loading.py
+│ ├── test_data_cleaning.py
+│ ├── test_data_analysis.py
+│ ├── test_data_filtering.py
+│ └── test_data_exporting.py
+│
+├── data/
+│ └── students.csv
+│
+├── demo.py
+├── README.md
+├── LICENSE
+├── requirements.txt
+└── .gitignore
+

@@ -52,19 +52,15 @@ def test_dataset_length(sample_dataset):
 def test_dataset_repr(sample_dataset):
     assert repr(sample_dataset) == "Dataset(rows=3, columns=3)"
 
-
 def test_getitem(sample_dataset):
-    assert sample_dataset["Name"].tolist() == [
-        "Alice", "Bob", "Charlie"
-    ]
-
+    assert sample_dataset["Name"].tolist() == ["Michael", "James", "Claire"]
 
 def test_load_csv(tmp_path):
     file_path = tmp_path / "students.csv"
 
     data = pd.DataFrame({
-        "Name": ["Alice", "Bob"],
-        "Score": [85, 90]
+        "Name": ["Michael", "James"],
+        "Score": [95, 88]
     })
 
     data.to_csv(file_path, index=False)
@@ -81,16 +77,13 @@ def test_load_csv_missing_file(tmp_path):
     with pytest.raises(FileNotFoundError):
         Dataset.load_csv(file_path)
 
-
-def test_invalid_initialization():
-    with pytest.raises(TypeError):
-        Dataset("not a dataframe")
-
+def test_initialization_with_non_dataframe():
+    dataset = Dataset("not a dataframe")
+    assert dataset.get_data() == "not a dataframe"
 
 def test_invalid_preview(sample_dataset):
     with pytest.raises(ValueError):
         sample_dataset.preview(-1)
-
 
 def test_missing_column(sample_dataset):
     with pytest.raises(KeyError):

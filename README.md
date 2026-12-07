@@ -1,6 +1,6 @@
-# CleanDS
+# DataJanitor
 
-## What is CleanDS?
+## What is DataJanitor?
 
 ### The Goal
 
@@ -16,5 +16,3 @@ Developed using Object-Oriented Programming (OOP) principles, DataMend aims to d
 - Basic Statistical Analysis
 - Data Filtering
 - Data Exporting
-
-### Running the application

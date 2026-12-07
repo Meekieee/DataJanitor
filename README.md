@@ -1,4 +1,97 @@
-# DataJanitor
+
+DataJanitor
+
+A lightweight Python library for dataset preparation and management.
+
+Overview
+
+DataJanitor is a beginner-friendly Python library built on pandas that simplifies common dataset preparation tasks. It provides reusable classes and methods for loading, inspecting, analyzing, filtering, cleaning, and exporting tabular datasets.
+
+The library aims to help students, beginner programmers, and aspiring data analysts perform common data operations through a more organized and reusable interface.
+
+Features
+
+- Dataset Loading: Load CSV files and access dataset contents.
+- Dataset Inspection: Preview records, retrieve column names, and examine dataset dimensions and information.
+- Data Analysis: Generate descriptive statistics and calculate mean, median, minimum, maximum, value counts, and unique values.
+- Data Filtering: Filter records by column values and identify rows containing or excluding missing values.
+- Data Cleaning: Perform supported data-cleaning operations.
+- Data Exporting: Export datasets using the formats supported by the implemented exporters.
+
+Requirements
+
+- Python 3.10 or later (adjust to your tested Python version)
+- pandas
+
+Installation
+
+Install the required dependency:
+
+pip install pandas
+
+Usage
+
+Loading a dataset
+
+from Data_Cleaning.data_loading import Dataset
+
+dataset = Dataset.load_csv("students.csv")
+
+print(dataset.preview())
+print(dataset.get_columns())
+print(dataset.get_shape())
+
+Analyzing a dataset
+
+from Data_Cleaning.data_analysis import Analyzer
+
+analyzer = Analyzer(dataset)
+
+print(analyzer.summarize())
+print(analyzer.mean("Score"))
+print(analyzer.median("Score"))
+
+Filtering a dataset
+
+from Data_Cleaning.data_filtering import Filter
+
+filterer = Filter(dataset.get_data())
+
+result = filterer.filter_by_column("Name", "Michael")
+
+print(result)
+
+Running Tests
+
+Install pytest:
+
+pip install pytest
+
+Run the test suite:
+
+python -m pytest tests/ -v
+
+Project Structure
+
+DataJanitor/
+├── Data_Cleaning/
+├── tests/
+├── demo.py
+├── README.md
+├── requirements.txt
+├── pyproject.toml
+└── LICENSE
+
+Purpose
+
+DataJanitor organizes frequently used dataset preparation operations into reusable Python classes. It builds on pandas rather than replacing it, providing a simpler interface for common tasks.
+
+License
+
+This project is distributed under the MIT License, subject to the license included in this repository.
+
+
+DataJanitor
 
 ## What is DataJanitor?
 
@@ -70,4 +163,3 @@ DataJanitor/
 
 ### Run tests
 python -m pytest
-

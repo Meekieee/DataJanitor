@@ -10,13 +10,6 @@ The library will provide reusable functions and object-oriented classes that all
 
 Developed using Object-Oriented Programming (OOP) principles, DataJanitor aims to demonstrate concepts such as encapsulation, inheritance, polymorphism, and abstraction in building a practical Python library. Its main goal is to help users transform raw and unorganized data into cleaner, more consistent, and analysis-ready datasets while reducing manual work and improving data quality.
 
-### Features
-- Data Loading
-- Data Cleaning
-- Basic Statistical Analysis
-- Data Filtering
-- Data Exporting
-
 | Features | About | . |
 | --- | --- | --- |
 | Data Loading | Shows the dataset | . |

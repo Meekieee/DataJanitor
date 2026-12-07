@@ -30,7 +30,7 @@ def test_drop_missing_specific_column(sample_cleaner):
     result = cleaned.get_data()
 
     assert len(result) == 3
-    assert result["Age"].isnull().all() is False
+    assert not result["Age"].isnull().any()
 
 
 def test_fill_missing(sample_cleaner):
@@ -60,7 +60,8 @@ def test_impute_column_invalid_strategy(sample_cleaner):
 
 
 def test_remove_duplicates(sample_cleaner):
-    cleaned = sample_cleaner.trim_strings(columns="Name").remove_duplicates(subset=["Name", "Age"])
+    trimmed = sample_cleaner.trim_strings(columns="Name")
+    cleaned = DataCleaner(trimmed).remove_duplicates(subset=["Name", "Age"])
     result = cleaned.get_data()
 
     assert len(result) == 3
@@ -81,13 +82,21 @@ def test_trim_strings(sample_cleaner):
     assert result["Name"].iloc[0] == "Michael"
 
 
+def test_clean_column_names():
+    data = pd.DataFrame({" First Name ": [1], "Total Score": [2]})
+    cleaner = DataCleaner(Dataset(data))
+
+    cleaned = cleaner.standardize_column_names()
+    assert cleaned.get_columns() == ["first_name", "total_score"]
+
+
 def test_convert_type(sample_cleaner):
-    cleaned = sample_cleaner.drop_missing(columns="Score").convert_type("Score", int)
+    without_missing = sample_cleaner.drop_missing(columns="Score")
+    cleaned = DataCleaner(without_missing).convert_type("Score", int)
     result = cleaned.get_data()
 
     assert result["Score"].tolist() == [85, 90, 85]
     assert pd.api.types.is_integer_dtype(result["Score"])
-
 
 def test_drop_columns(sample_cleaner):
     cleaned = sample_cleaner.drop_columns("Score")

@@ -8,7 +8,7 @@ Python library package designed to simplify and automate the process of cleaning
 
 The library will provide reusable functions and object-oriented classes that allow users to clean their datasets more efficiently without having to write repetitive code for every cleaning task. Users will be able to perform different data-cleaning operations through simple and organized methods, making the package easier to understand and use.
 
-Developed using Object-Oriented Programming (OOP) principles, DataMend aims to demonstrate concepts such as encapsulation, inheritance, polymorphism, and abstraction in building a practical Python library. Its main goal is to help users transform raw and unorganized data into cleaner, more consistent, and analysis-ready datasets while reducing manual work and improving data quality.
+Developed using Object-Oriented Programming (OOP) principles, DataJanitor aims to demonstrate concepts such as encapsulation, inheritance, polymorphism, and abstraction in building a practical Python library. Its main goal is to help users transform raw and unorganized data into cleaner, more consistent, and analysis-ready datasets while reducing manual work and improving data quality.
 
 ### Features
 - Data Loading
@@ -16,3 +16,7 @@ Developed using Object-Oriented Programming (OOP) principles, DataMend aims to d
 - Basic Statistical Analysis
 - Data Filtering
 - Data Exporting
+
+### Requirements
+- Python 3.9+
+- Pandas

@@ -2,7 +2,7 @@
 import pandas as pd
 import pytest
 
-from DataJanitor.data_loading import Dataset
+from DataJanitor.loading import Dataset
 from DataJanitor.data_analysis import Analyzer
 
 

@@ -6,7 +6,6 @@ from pathlib import Path
 
 from DataJanitor.loading import Dataset
 
-
 class TestDataset(unittest.TestCase):
 
     def setUp(self):
@@ -36,8 +35,7 @@ class TestDataset(unittest.TestCase):
     def test_get_columns(self):
         self.assertEqual(
             self.dataset.get_columns(),
-            ["Name", "Age", "Grade"]
-        )
+            ["Name", "Age", "Grade"])
 
     # Test dataset dimensions
     def test_get_shape(self):

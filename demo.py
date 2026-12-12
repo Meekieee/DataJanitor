@@ -1,4 +1,4 @@
-from DataJanitor import data_loading, data_filtering, data_analysis
+from DataJanitor import Dataset, Cleaner, Analyzer, Filterer, CSVExporter
 
 dataset = Dataset("data/students.csv")
 print(dataset.preview())

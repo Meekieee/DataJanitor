@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 
 from DataJanitor.loading import Dataset
-from DataJanitor.data_analysis import Analyzer
+from DataJanitor.analysis import Analyzer
 
 
 @pytest.fixture

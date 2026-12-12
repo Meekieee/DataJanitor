@@ -2,7 +2,7 @@
 import pandas as pd
 import pytest
 
-from DataJanitor.data_filtering import Filter
+from DataJanitor.filtering import Filter
 
 @pytest.fixture
 def sample_filter():

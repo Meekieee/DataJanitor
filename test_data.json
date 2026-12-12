@@ -1,0 +1,17 @@
+[
+    {
+        "Name":"Jeryl",
+        "Age":20,
+        "Grade":90
+    },
+    {
+        "Name":"Amil",
+        "Age":21,
+        "Grade":95
+    },
+    {
+        "Name":"Ralph",
+        "Age":22,
+        "Grade":88
+    }
+]

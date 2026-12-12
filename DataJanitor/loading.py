@@ -1,4 +1,3 @@
-
 import pandas as pd
 from pathlib import Path
 from io import StringIO
@@ -58,6 +57,22 @@ class Dataset:
         buffer = StringIO()
         self._data.info(buf=buffer)
         return buffer.getvalue()
+
+    def convert_type(self, column, dtype, errors="raise"):
+        data = self.get_data().copy()
+
+        if column not in data.columns:
+            raise ValueError(f"Column '{column}' does not exist.")
+
+        data[column] = data[column].astype(
+            dtype,
+            errors=errors
+        )
+
+        return self.__class__(
+            data,
+            filepath=self._filepath
+        )
 
     def get_data(self):
         """Returns the actual DataFrame."""

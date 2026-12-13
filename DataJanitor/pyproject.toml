@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "datajanitor"
+version = "0.1.0"
+description = "A reusable Python toolkit for dataset cleaning, analysis, filtering, and history tracking."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+authors = [
+  { name = "Jeryl Crisostomo" },
+  { name = "Ralph Loience Rapliza" },
+  { name = "Michael Brian Chavez" },
+  { name = "Clark Jay Arizalita" },
+  { name = "Louige Cordova" }
+]
+dependencies = ["pandas>=2.0"]
+
+[project.optional-dependencies]
+excel = ["openpyxl>=3.1"]
+dev = ["pytest>=7.0", "build>=1.0", "twine>=4.0", "openpyxl>=3.1"]
+
+[tool.setuptools.packages.find]
+include = ["DataJanitor*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

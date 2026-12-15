@@ -1,164 +1,208 @@
-DataJanitor
+# DataJanitor
 
-A lightweight Python library for dataset preparation and management.
+**DataJanitor** is an object-oriented Python toolkit for preparing tabular data. It helps users load and inspect CSV datasets, identify common quality issues, clean data, analyze and filter records, compare dataset versions, and export results. Its central idea is that cleaning should be transparent: users can inspect a quality report before and after processing to understand what changed.
 
-Overview
+## Features
 
-DataJanitor is a beginner-friendly Python library built on pandas that simplifies common dataset preparation tasks. It provides reusable classes and methods for loading, inspecting, analyzing, filtering, cleaning, and exporting tabular datasets.
+- **Dataset loading and inspection** — load CSV files, preview records, inspect shape and columns, and safely access the underlying DataFrame.
+- **Data cleaning** — trim text whitespace, standardize column names, remove duplicates, handle missing values, impute values, convert types, and remove columns.
+- **Data analysis** — calculate mean, median, mode, minimum, maximum, standard deviation, value counts, unique values, missing counts, and column summaries.
+- **Data filtering** — filter by comparison conditions, ranges, text matches, and missing-value status.
+- **Quality reports** — measure completeness, missing values, duplicate rows, and whitespace issues; compare before-and-after reports to show improvements or regressions.
+- **Dataset version history** — save in-memory snapshots, inspect cell-level changes, and roll back by creating a new version.
+- **Distribution comparison** — compare numeric summaries or categorical frequencies across saved versions.
+- **Exporting** — export datasets to CSV and JSON using Python's standard library, or Excel with the optional `openpyxl` dependency.
 
-The library aims to help students, beginner programmers, and aspiring data analysts perform common data operations through a more organized and reusable interface.
+## Requirements and pandas usage
 
-Features
+- Python 3.9 or newer
+- pandas 2.0 or newer
+- `openpyxl` is optional and only needed for Excel export.
 
-- Dataset Loading: Load CSV files and access dataset contents.
-- Dataset Inspection: Preview records, retrieve column names, and examine dataset dimensions and information.
-- Data Analysis: Generate descriptive statistics and calculate mean, median, minimum, maximum, value counts, and unique values.
-- Data Filtering: Filter records by column values and identify rows containing or excluding missing values.
-- Data Cleaning: Perform supported data-cleaning operations.
-- Data Exporting: Export datasets using the formats supported by the implemented exporters.
+DataJanitor uses pandas DataFrames as its public tabular storage and return format, and pandas handles CSV loading and Excel output. However, the core cleaning, filtering, numeric statistics, missing-value checks, duplicate detection, quality metrics, CSV export, and JSON export are implemented with ordinary Python operations. The package does **not** claim to be pandas-independent.
 
-Requirements
+## Installation
 
-- Python 3.10 or later (adjust to your tested Python version)
-- pandas
+Install from the project folder:
 
-Installation
+```bash
+python -m pip install .
+```
 
-Install the required dependency:
+For development and tests:
 
-pip install pandas
+```bash
+python -m pip install -e ".[dev]"
+```
 
-Usage
+For Excel export:
 
-Loading a dataset
-
-from Data_Cleaning.data_loading import Dataset
-
-dataset = Dataset.load_csv("students.csv")
-
-print(dataset.preview())
-print(dataset.get_columns())
-print(dataset.get_shape())
-
-Analyzing a dataset
-
-from Data_Cleaning.data_analysis import Analyzer
-
-analyzer = Analyzer(dataset)
-
-print(analyzer.summarize())
-print(analyzer.mean("Score"))
-print(analyzer.median("Score"))
-
-Filtering a dataset
-
-from Data_Cleaning.data_filtering import Filter
-
-filterer = Filter(dataset.get_data())
-
-result = filterer.filter_by_column("Name", "Michael")
-
-print(result)
-
-Running Tests
-
-Install pytest:
-
-pip install pytest
-
-Run the test suite:
-
-python -m pytest tests/ -v
-
-Project Structure
-
-DataJanitor/
-├── Data_Cleaning/
-├── tests/
-├── demo.py
-├── README.md
-├── requirements.txt
-├── pyproject.toml
-└── LICENSE
-
-Purpose
-
-DataJanitor organizes frequently used dataset preparation operations into reusable Python classes. It builds on pandas rather than replacing it, providing a simpler interface for common tasks.
-
-License
-
-This project is distributed under the MIT License, subject to the license included in this repository.
-
-
-DataJanitor
-
-## What is DataJanitor?
-
-### The Goal
-
-Python library package designed to simplify and automate the process of cleaning and preparing datasets for analysis. It focuses on addressing common data quality problems, such as missing values, duplicate records, inconsistent data formats, incorrect data types, and unnecessary columns or rows.
-
-The library will provide reusable functions and object-oriented classes that allow users to clean their datasets more efficiently without having to write repetitive code for every cleaning task. Users will be able to perform different data-cleaning operations through simple and organized methods, making the package easier to understand and use.
-
-Developed using Object-Oriented Programming (OOP) principles, DataJanitor aims to demonstrate concepts such as encapsulation, inheritance, polymorphism, and abstraction in building a practical Python library. Its main goal is to help users transform raw and unorganized data into cleaner, more consistent, and analysis-ready datasets while reducing manual work and improving data quality.
-
-| Features | About | . |
-| --- | --- | --- |
-| Data Loading | Shows the dataset | . |
-| Data Cleaning | Cleans the dataset | . |
-| Basic Statistical Analysis | Uses basic stat analysis on the dataset such as mean median mode | . |
-| Data Filtering | Filter the dataset | . |
-| Data Exporting | Export the dataset after it has been modified | . |
-
-### Requirements
-- Python 3.9+
-- Pandas
+```bash
+python -m pip install "datajanitor[excel]"
+```
 
 ## Quick start
 
 ```python
-from DataJanitor import Dataset, Cleaner, Analyzer, Filterer, CSVExporter
+from DataJanitor import (
+    Dataset, DataQualityReport, DataCleaner,
+    Analyzer, Filter, DataExporter,
+)
 
-ds = Dataset("data/students.csv")
-print(ds.preview())
+# Load and inspect a CSV
+dataset = Dataset.load_csv("students.csv")
+print(dataset.preview())
 
-Cleaner(ds).remove_duplicates()
-print(Analyzer(ds).mean("Grade"))
+# Report the original dataset quality
+before = DataQualityReport(dataset)
+print(before.generate())
 
+# Clean without modifying the original Dataset
+trimmed = DataCleaner(dataset).trim_strings()
+cleaned = DataCleaner(trimmed).remove_duplicates()
 
+# See what changed
+comparison = before.compare(DataQualityReport(cleaned))
+print(comparison)
 
+# Analyze and filter the cleaned data
+analyzer = Analyzer(cleaned)
+print(analyzer.summarize())
+filtered = Filter(cleaned).filter_by_condition("Grade", ">=", 80)
 
+# Export the result
+DataExporter(filtered).export_csv("filtered_students.csv")
+```
 
-```PACKAGE STRUCTURE:
+Replace `Grade` with a column that exists in your own dataset when using the filtering example.
+
+## Quality reports
+
+`DataQualityReport.generate()` returns:
+
+- Dataset shape
+- Overall completeness percentage
+- Missing-value count and percentage per column
+- Duplicate-row count
+- Text cells with leading or trailing whitespace
+- A per-column summary of data type, non-missing values, unique values, and missing values
+
+Compare two reports to see the change in common quality indicators:
+
+```python
+before = DataQualityReport(dataset)
+trimmed = DataCleaner(dataset).trim_strings()
+cleaned = DataCleaner(trimmed).remove_duplicates()
+after = DataQualityReport(cleaned)
+
+print(before.compare(after))
+```
+
+The report measures common structural issues; it cannot determine whether a value is factually correct or appropriate for a particular research question.
+
+## Version history and distribution comparison
+
+```python
+from DataJanitor import Dataset, DatasetHistory, DataCleaner, compare_versions
+
+dataset = Dataset.load_csv("students.csv")
+history = DatasetHistory(dataset)  # saves version 1
+trimmed = DataCleaner(dataset).trim_strings()
+cleaned = DataCleaner(trimmed).remove_duplicates()
+history.save_version(cleaned, "Trimmed text and removed duplicate rows")
+
+print(history.list_versions())
+print(compare_versions(history, 1, 2))
+print(history.cell_history(0, "Grade"))
+print(history.rollback(1))  # saves the old snapshot as a new version
+```
+
+History is kept in memory while the `DatasetHistory` object exists. It is not a database and does not persist between program runs. Row matching is best-effort when rows are edited or reordered; applications needing a permanent audit trail should maintain their own stable record identifiers.
+
+## Run the demonstration
+
+Run with the bundled sample CSV:
+
+```bash
+python demo.py
+```
+
+Run it with your own CSV file:
+
+```bash
+python demo.py path/to/your_data.csv
+python demo.py "C:/Users/YourName/Desktop/sales.csv" --output-dir results
+```
+
+The demonstration does not require fixed column names. It identifies available numeric columns from the package's own summary results and skips numeric-only examples when no numeric column exists. It prints the before-and-after quality report and writes CSV/JSON examples into `demo_output/` by default.
+
+You can also run the installed command:
+
+```bash
+datajanitor-demo path/to/your_data.csv
+```
+
+## Tests
+
+```bash
+python -m pip install -e ".[dev]"
+python -m pytest -v
+```
+
+Tests use small generated CSVs and datasets to cover loading, cleaning, analysis, filtering, exporting, quality reporting, and version history. Passing the included tests is useful evidence, not a guarantee that every possible CSV dialect or malformed file is supported.
+
+## Build and validate before publishing
+
+```bash
+python -m pip install --upgrade build twine
+python -m build
+python -m twine check dist/*
+```
+
+Install the built wheel in a clean virtual environment and run the demo and tests there. Upload to TestPyPI first, verify installation, and only then publish to PyPI. Never commit API tokens or passwords to the repository.
+
+## Object-oriented design
+
+- **Encapsulation:** dataset and processor state is stored in protected attributes such as `_data` and `_dataset`.
+- **Abstraction:** `BaseProcessor` defines the abstract `process()` operation.
+- **Inheritance:** `DataCleaner` and `Filter` inherit from `BaseProcessor`.
+- **Polymorphism:** both processors implement `process()` with behavior appropriate to their role.
+- **Composition:** analysis, cleaning, quality reporting, exporting, and history work with `Dataset` objects.
+- **Dunder methods:** `Dataset` implements `__len__`, `__repr__`, `__getitem__`, and `__eq__`.
+
+## Project structure
+
+```text
 DataJanitor/
-│
 ├── DataJanitor/
-│ ├── __init__.py
-│ ├── data_loading.py
-│ ├── data_cleaning.py
-│ ├── data_analysis.py
-│ ├── data_filtering.py
-│ └── data_exporting.py
-│
+│   ├── __init__.py
+│   ├── loading.py
+│   ├── base_processor.py
+│   ├── cleaning.py
+│   ├── analysis.py
+│   ├── filtering.py
+│   ├── exporter.py
+│   ├── quality/
+│   ├── history/
+│   ├── utils/
+│   └── data/
 ├── tests/
-│ ├── test_data_loading.py
-│ ├── test_data_cleaning.py
-│ ├── test_data_analysis.py
-│ ├── test_data_filtering.py
-│ └── test_data_exporting.py
-│
-├── data/
-│ └── students.csv
-│
 ├── demo.py
+├── pyproject.toml
+├── setup.py
+├── MANIFEST.in
 ├── README.md
-├── LICENSE
-├── requirements.txt
-└── .gitignore
+└── LICENSE
+```
 
+## Contributors
 
+- Jeryl Crisostomo
+- Ralph Loience Rapliza
+- Michael Brian Chavez
+- Clark Jay Arizalita
+- Louige Cordova
 
+## License
 
-
-### Run tests
-python -m pytest
+MIT License. See [LICENSE](LICENSE).

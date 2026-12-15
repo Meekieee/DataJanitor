@@ -1,0 +1,2 @@
+[console_scripts]
+datajanitor-demo = DataJanitor.demo:main

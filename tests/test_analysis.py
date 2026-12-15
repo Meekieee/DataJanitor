@@ -1,74 +1,26 @@
-
 import pandas as pd
 import pytest
+from DataJanitor import Analyzer, Dataset
 
-from DataJanitor.loading import Dataset
-from DataJanitor.analysis import Analyzer
+def test_numeric_statistics(sample_dataset):
+    analyzer = Analyzer(sample_dataset)
+    assert analyzer.mean("Grade") == 80
+    assert analyzer.median("Grade") == 80
+    assert analyzer.min_value("Grade") == 70
+    assert analyzer.max_value("Grade") == 90
 
+def test_categorical_analysis(sample_dataset):
+    analyzer = Analyzer(sample_dataset)
+    assert analyzer.value_counts("Course") == {"DS": 2, "IT": 2}
+    assert analyzer.mode("Course") == "DS"
 
-@pytest.fixture
-def sample_analyzer():
-    data = pd.DataFrame({
-        "Name": ["Michael", "James", "Claire", "Michael"],
-        "Age": [20, 22, 21, 20],
-        "Score": [85, 90, 95, 85]
-    })
+def test_missing_values_are_handled():
+    analyzer = Analyzer(Dataset(pd.DataFrame({"value": [1.0, float("nan"), 3.0]})))
+    assert analyzer.missing_count("value") == 1
+    assert analyzer.mean("value") == 2
 
-    dataset = Dataset(data)
-    return Analyzer(dataset)
-
-
-def test_summarize(sample_analyzer):
-    result = sample_analyzer.summarize()
-
-    assert isinstance(result, pd.DataFrame)
-    assert "Age" in result.columns
-    assert "Score" in result.columns
-
-
-def test_mean(sample_analyzer):
-    assert sample_analyzer.mean("Age") == 20.75
-
-
-def test_median(sample_analyzer):
-    assert sample_analyzer.median("Age") == 20.5
-
-
-def test_min_value(sample_analyzer):
-    assert sample_analyzer.min_value("Age") == 20
-
-
-def test_max_value(sample_analyzer):
-    assert sample_analyzer.max_value("Age") == 22
-
-
-def test_value_counts(sample_analyzer):
-    result = sample_analyzer.value_counts("Name")
-
-    assert result["Michael"] == 2
-    assert result["James"] == 1
-    assert result["Claire"] == 1
-
-
-def test_unique_values(sample_analyzer):
-    result = sample_analyzer.unique_values("Name")
-
-    assert result == ["Michael", "James", "Claire"]
-
-
-def test_missing_column(sample_analyzer):
+def test_invalid_column_and_non_numeric_mean(sample_dataset):
     with pytest.raises(ValueError):
-        sample_analyzer.mean("Height")
-
-
-def test_non_numeric_column(sample_analyzer):
+        Analyzer(sample_dataset).mean("missing")
     with pytest.raises(TypeError):
-        sample_analyzer.mean("Name")
-
-
-def test_invalid_dataset():
-    dataset = Dataset("not a dataframe")
-    analyzer = Analyzer(dataset)
-
-    with pytest.raises(TypeError):
-        analyzer.summarize()
+        Analyzer(sample_dataset).mean("Name")

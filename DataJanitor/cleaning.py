@@ -1,222 +1,148 @@
-import pandas as pd
+from .base_processor import BaseProcessor
+from .loading import Dataset
+from .analysis import Analyzer
+from .utils import is_missing, is_numeric, normalized_value
 
-class DataCleaner:
+class DataCleaner(BaseProcessor):
+    """Create cleaned Dataset objects without mutating the source Dataset."""
+    def _frame(self):
+        return self._dataset.get_data()
 
-    def __init__(self, dataset):
-        self._dataset = dataset
+    def _wrap(self, frame):
+        return Dataset(frame, filepath=self._dataset.filepath)
 
-    def _get_data(self):
-        if hasattr(self._dataset, "get_data"):
-            data = self._dataset.get_data()
-        else:
-            data = self._dataset
-
-        if not isinstance(data, pd.DataFrame):
-            raise TypeError("Dataset must provide a pandas DataFrame.")
-
-        return data.copy()
-
-    def _wrap_result(self, df):
-        if hasattr(self._dataset, "get_data"):
-            filepath = getattr(self._dataset, "_filepath", None)
-            return type(self._dataset)(df, filepath=filepath)
-        return df
-
-    def _validate_columns(self, df, columns):
+    @staticmethod
+    def _columns(frame, columns):
         if columns is None:
-            return
-
-        if isinstance(columns, str):
-            columns = [columns]
-
-        missing = [col for col in columns if col not in df.columns]
-
+            return None
+        selected = [columns] if isinstance(columns, str) else list(columns)
+        missing = [column for column in selected if column not in frame.columns]
         if missing:
             raise ValueError(f"Column(s) do not exist: {missing}")
+        return selected
+
+    def process(self):
+        return self.remove_duplicates()
 
     def drop_missing(self, columns=None, how="any"):
-        df = self._get_data()
-
-        if columns is not None:
-            cols = [columns] if isinstance(columns, str) else list(columns)
-            self._validate_columns(df, cols)
-        else:
-            cols = None
-
-        cleaned = df.dropna(subset=cols, how=how).reset_index(drop=True)
-        return self._wrap_result(cleaned)
+        frame = self._frame()
+        cols = self._columns(frame, columns) or frame.columns.tolist()
+        if how not in ("any", "all"):
+            raise ValueError("how must be 'any' or 'all'.")
+        keep_positions = []
+        for position, row in enumerate(frame[cols].itertuples(index=False, name=None)):
+            missing_count = sum(1 for value in row if is_missing(value))
+            should_drop = missing_count > 0 if how == "any" else missing_count == len(cols)
+            if not should_drop:
+                keep_positions.append(position)
+        return self._wrap(frame.iloc[keep_positions].reset_index(drop=True))
 
     def fill_missing(self, value, columns=None):
-        df = self._get_data()
-
-        if isinstance(value, dict):
-            self._validate_columns(df, list(value.keys()))
-            cleaned = df.fillna(value)
-
-        elif columns is not None:
-            cols = [columns] if isinstance(columns, str) else list(columns)
-            self._validate_columns(df, cols)
-
-            cleaned = df
-
-            for col in cols:
-                cleaned[col] = cleaned[col].fillna(value)
-        else:
-            cleaned = df.fillna(value)
-
-        return self._wrap_result(cleaned)
+        frame = self._frame()
+        cols = self._columns(frame, columns) or frame.columns.tolist()
+        replacements = value if isinstance(value, dict) else {column: value for column in cols}
+        self._columns(frame, list(replacements))
+        for column, replacement in replacements.items():
+            frame[column] = [replacement if is_missing(item) else item for item in frame[column].tolist()]
+        return self._wrap(frame)
 
     def impute_column(self, column, strategy="mean"):
-        df = self._get_data()
-        self._validate_columns(df, column)
-
+        frame = self._frame()
+        self._columns(frame, column)
+        analyzer = Analyzer(self._dataset)
         if strategy == "mean":
-            if not pd.api.types.is_numeric_dtype(df[column]):
-                raise TypeError(
-                    f"Column '{column}' must be numeric for 'mean' imputation."
-                )
-            fill_value = df[column].mean()
-
+            values = [v for v in frame[column].tolist() if not is_missing(v)]
+            if not values or not all(is_numeric(v) for v in values):
+                raise TypeError("Mean imputation requires a numeric column with at least one value.")
+            replacement = analyzer.mean(column)
         elif strategy == "median":
-            if not pd.api.types.is_numeric_dtype(df[column]):
-                raise TypeError(
-                    f"Column '{column}' must be numeric for 'median' imputation."
-                )
-            fill_value = df[column].median()
-
+            values = [v for v in frame[column].tolist() if not is_missing(v)]
+            if not values or not all(is_numeric(v) for v in values):
+                raise TypeError("Median imputation requires a numeric column with at least one value.")
+            replacement = analyzer.median(column)
         elif strategy == "mode":
-            mode_vals = df[column].mode(dropna=True)
-
-            if mode_vals.empty:
-                return self._wrap_result(df)
-
-            fill_value = mode_vals.iloc[0]
-
+            replacement = analyzer.mode(column)
+            if replacement is None:
+                return self._wrap(frame)
         else:
-            raise ValueError(
-                "Strategy must be 'mean', 'median', or 'mode'."
-            )
+            raise ValueError("strategy must be 'mean', 'median', or 'mode'.")
+        frame[column] = [replacement if is_missing(item) else item for item in frame[column].tolist()]
+        return self._wrap(frame)
 
-        df[column] = df[column].fillna(fill_value)
-
-        return self._wrap_result(df)
-
-    # FIX 1: Remove duplicates while ignoring surrounding whitespace
-    def remove_duplicates(self, subset=None, keep="first"):
-        df = self._get_data()
-
-        if subset is not None:
-            cols = [subset] if isinstance(subset, str) else list(subset)
-            self._validate_columns(df, cols)
+    def remove_duplicates(self, subset=None, keep="first", ignore_string_whitespace=True):
+        frame = self._frame()
+        cols = self._columns(frame, subset) or frame.columns.tolist()
+        if keep not in ("first", "last", False):
+            raise ValueError("keep must be 'first', 'last', or False.")
+        rows = list(frame[cols].itertuples(index=False, name=None))
+        keys = [tuple(normalized_value(v, strip_strings=ignore_string_whitespace) for v in row) for row in rows]
+        if keep == "last":
+            seen = set()
+            keep_positions = []
+            for position in range(len(keys) - 1, -1, -1):
+                if keys[position] not in seen:
+                    seen.add(keys[position])
+                    keep_positions.append(position)
+            keep_positions.sort()
+        elif keep == "first":
+            seen = set()
+            keep_positions = []
+            for position, key in enumerate(keys):
+                if key not in seen:
+                    seen.add(key)
+                    keep_positions.append(position)
         else:
-            cols = None
+            counts = {}
+            for key in keys:
+                counts[key] = counts.get(key, 0) + 1
+            keep_positions = [i for i, key in enumerate(keys) if counts[key] == 1]
+        return self._wrap(frame.iloc[keep_positions].reset_index(drop=True))
 
-        normalized = df.copy()
-
-        # Normalize strings only for duplicate comparison
-        string_columns = normalized.select_dtypes(
-            include=["object", "string"]
-        ).columns
-
-        for col in string_columns:
-            normalized[col] = normalized[col].apply(
-                lambda val: val.strip() if isinstance(val, str) else val
-            )
-
-        duplicate_mask = normalized.duplicated(
-            subset=cols,
-            keep=keep
-        )
-
-        cleaned = df.loc[~duplicate_mask].reset_index(drop=True)
-
-        return self._wrap_result(cleaned)
-
-    def standardize_column_names(
-        self,
-        case="lower",
-        strip=True,
-        replace_spaces_with="_"
-    ):
-        df = self._get_data()
-        updated_names = []
-
-        for col in df.columns:
-            name = str(col)
-
-            if strip:
-                name = name.strip()
-
+    def standardize_column_names(self, case="lower", strip=True, replace_spaces_with="_"):
+        if case not in ("lower", "upper", None):
+            raise ValueError("case must be 'lower', 'upper', or None.")
+        frame = self._frame()
+        names = []
+        for label in frame.columns:
+            name = str(label).strip() if strip else str(label)
             if replace_spaces_with is not None:
-                words = name.split()
-                name = replace_spaces_with.join(words)
-
+                name = replace_spaces_with.join(name.split())
             if case == "lower":
                 name = name.lower()
-
             elif case == "upper":
                 name = name.upper()
+            names.append(name)
+        if len(set(names)) != len(names):
+            raise ValueError("Standardizing column names would create duplicates.")
+        frame.columns = names
+        return self._wrap(frame)
 
-            elif case is not None:
-                raise ValueError(
-                    "Case must be 'lower', 'upper', or None."
-                )
-
-            updated_names.append(name)
-
-        df.columns = updated_names
-
-        return self._wrap_result(df)
-
-    # FIX 2: Add the method expected by the test
     def clean_column_names(self):
-        return self.standardize_column_names(
-            case="lower",
-            strip=True,
-            replace_spaces_with="_"
-        )
+        return self.standardize_column_names()
 
     def trim_strings(self, columns=None):
-        df = self._get_data()
-
-        if columns is not None:
-            cols = [columns] if isinstance(columns, str) else list(columns)
-            self._validate_columns(df, cols)
-        else:
-            cols = df.columns.tolist()
-
-        for col in cols:
-            if (
-                pd.api.types.is_string_dtype(df[col])
-                or df[col].dtype == object
-            ):
-                df[col] = df[col].apply(
-                    lambda val: val.strip()
-                    if isinstance(val, str) else val
-                )
-
-        return self._wrap_result(df)
+        frame = self._frame()
+        cols = self._columns(frame, columns) or frame.columns.tolist()
+        for column in cols:
+            frame[column] = [value.strip() if isinstance(value, str) else value for value in frame[column].tolist()]
+        return self._wrap(frame)
 
     def convert_type(self, column, dtype, errors="raise"):
-        data = self.get_data().copy()
-
-        if not isinstance(data, pd.DataFrame):
-            raise TypeError("Data must be a pandas DataFrame.")
-
-        if column not in data.columns:
-            raise ValueError(f"Column '{column}' does not exist.")
-
-        data[column] = data[column].astype(dtype, errors=errors)
-
-        return self.__class__(data, filepath=self._filepath)
+        return self._dataset.convert_type(column, dtype, errors=errors)
 
     def drop_columns(self, columns):
-        df = self._get_data()
+        frame = self._frame()
+        cols = self._columns(frame, columns)
+        if not cols:
+            raise ValueError("At least one column must be specified.")
+        return self._wrap(frame.drop(columns=cols))
 
-        cols = [columns] if isinstance(columns, str) else list(columns)
-
-        self._validate_columns(df, cols)
-
-        cleaned = df.drop(columns=cols)
-
-        return self._wrap_result(cleaned)
+    def clean(self, remove_duplicates=True, drop_missing=False, trim_strings=True):
+        result = self._dataset
+        if trim_strings:
+            result = type(self)(result).trim_strings()
+        if remove_duplicates:
+            result = type(self)(result).remove_duplicates()
+        if drop_missing:
+            result = type(self)(result).drop_missing()
+        return result

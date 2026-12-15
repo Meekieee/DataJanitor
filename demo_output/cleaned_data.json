@@ -1,0 +1,62 @@
+[
+    {
+        "Name": "Michael",
+        "Age": 20,
+        "Course": "Data Science",
+        "Grade": 92
+    },
+    {
+        "Name": "James",
+        "Age": 21,
+        "Course": "Information Technology",
+        "Grade": 85
+    },
+    {
+        "Name": "Claire",
+        "Age": 19,
+        "Course": "Data Science",
+        "Grade": 90
+    },
+    {
+        "Name": "John",
+        "Age": 20,
+        "Course": "Computer Science",
+        "Grade": 78
+    },
+    {
+        "Name": "Sarah",
+        "Age": 21,
+        "Course": "Information Technology",
+        "Grade": 88
+    },
+    {
+        "Name": "Anna",
+        "Age": 19,
+        "Course": "Computer Science",
+        "Grade": 95
+    },
+    {
+        "Name": "Mark",
+        "Age": 22,
+        "Course": "Data Science",
+        "Grade": 80
+    },
+    {
+        "Name": "Jeryl",
+        "Age": 19,
+        "Course": "Data Science",
+        "Grade": 87
+    },
+    {
+        "Name": "Ralph",
+        "Age": 20,
+        "Course": "Data Science",
+        "Grade": 82
+    },
+    {
+        "Name": "Loui",
+        "Age": 21,
+        "Course": "Data Science",
+        "Grade": 75
+    }
+]

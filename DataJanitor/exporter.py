@@ -1,39 +1,50 @@
-import pandas as pd
+"""Export Dataset contents to CSV, Excel, or JSON."""
+import csv
+import json
 from pathlib import Path
+import pandas as pd
+from .loading import Dataset
 
 
 class DataExporter:
-
+    """Export a DataJanitor Dataset or pandas DataFrame."""
     def __init__(self, data):
-
+        if isinstance(data, Dataset):
+            data = data.get_data()
         if not isinstance(data, pd.DataFrame):
-            raise TypeError("Data must be a pandas DataFrame.")
+            raise TypeError("data must be a DataJanitor Dataset or pandas DataFrame.")
+        self._data = data.copy()
 
-        self._data = data
+    def _validate_path(self, filename, suffix):
+        path = Path(filename)
+        if path.suffix.lower() != suffix:
+            raise ValueError(f"Filename must end in {suffix}.")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        return path
 
     def export_csv(self, filename):
-
-        path = Path(filename)
-        if path.suffix.lower() != ".csv":
-            raise ValueError("Filename must end in .csv")
-
-        self._data.to_csv(path, index=False)
+        """Write data to CSV using Python's csv module and return its path."""
+        path = self._validate_path(filename, ".csv")
+        records = self._data.to_dict(orient="records")
+        with path.open("w", newline="", encoding="utf-8") as file:
+            writer = csv.DictWriter(file, fieldnames=list(self._data.columns))
+            writer.writeheader()
+            writer.writerows(records)
         return path
 
     def export_excel(self, filename):
-
-        path = Path(filename)
-        if path.suffix.lower() != ".xlsx":
-            raise ValueError("Filename must end in .xlsx")
-
-        self._data.to_excel(path, index=False)
+        """Write data to an Excel workbook (requires openpyxl)."""
+        path = self._validate_path(filename, ".xlsx")
+        try:
+            self._data.to_excel(path, index=False)
+        except ImportError as exc:
+            raise ImportError("Excel export requires openpyxl. Install it with: pip install datajanitor[excel]") from exc
         return path
 
     def export_json(self, filename):
-
-        path = Path(filename)
-        if path.suffix.lower() != ".json":
-            raise ValueError("Filename must end in .json")
-
-        self._data.to_json(path, orient="records", indent=4)
+        """Write data as a JSON records array using Python's json module."""
+        path = self._validate_path(filename, ".json")
+        records = self._data.to_dict(orient="records")
+        with path.open("w", encoding="utf-8") as file:
+            json.dump(records, file, indent=4, ensure_ascii=False, default=str)
         return path

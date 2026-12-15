@@ -1,91 +1,90 @@
-import pandas as pd
-from pathlib import Path
 from io import StringIO
+from pathlib import Path
+import pandas as pd
 
 class Dataset:
-    """
-    Handles loading and accessing datasets for the data cleaning library.
-    """
-
+    """Encapsulate a pandas DataFrame and its optional source filepath."""
     def __init__(self, data=None, filepath=None):
-        self._data = data if data is not None else pd.DataFrame()
-        self._filepath = filepath
+        if data is None:
+            data = pd.DataFrame()
+        if not isinstance(data, pd.DataFrame):
+            raise TypeError("data must be a pandas DataFrame.")
+        self._data = data.copy()
+        self._filepath = str(filepath) if filepath is not None else None
 
     @classmethod
-    def load_csv(cls, filepath):
-        """
-        Loads a CSV file and returns a Dataset object.
-        """
-        filepath = Path(filepath)
-
-        if not filepath.exists():
-            raise FileNotFoundError(f"File not found: {filepath}")
-
-        if not filepath.is_file():
+    def load_csv(cls, filepath, **read_csv_kwargs):
+        """Load a CSV file and return a Dataset."""
+        path = Path(filepath)
+        if not path.exists():
+            raise FileNotFoundError(f"File not found: {path}")
+        if not path.is_file():
             raise ValueError("The provided path is not a file.")
-
         try:
-            data = pd.read_csv(filepath)
+            frame = pd.read_csv(path, **read_csv_kwargs)
+        except pd.errors.EmptyDataError as exc:
+            raise ValueError("The CSV file contains no data.") from exc
+        except pd.errors.ParserError as exc:
+            raise ValueError("Unable to parse the CSV file.") from exc
+        if len(frame.columns) == 0:
+            raise ValueError("The CSV file has no columns.")
+        return cls(frame, path)
 
-            if data.empty:
-                raise ValueError("The CSV file is empty.")
-
-            return cls(data, str(filepath))
-
-        except pd.errors.EmptyDataError:
-            raise ValueError("The CSV file contains no data.")
-
-        except pd.errors.ParserError:
-            raise ValueError("Unable to read the CSV file. Check its format.")
+    @classmethod
+    def from_dataframe(cls, dataframe, filepath=None):
+        """Create a Dataset from an existing DataFrame."""
+        return cls(dataframe, filepath)
 
     def preview(self, n=5):
-        """Displays the first n rows of the dataset."""
+        """Return the first *n* rows."""
         if isinstance(n, bool) or not isinstance(n, int) or n < 0:
             raise ValueError("n must be a non-negative integer.")
-        return self._data.head(n)
+        return self._data.head(n).copy()
 
     def get_columns(self):
-        """Returns the column names."""
+        """Return column labels as a list."""
         return self._data.columns.tolist()
 
     def get_shape(self):
-        """Returns the number of rows and columns."""
+        """Return the (rows, columns) shape."""
         return self._data.shape
 
     def get_info(self):
-        """Returns information about the dataset."""
+        """Return DataFrame information as text."""
         buffer = StringIO()
         self._data.info(buf=buffer)
         return buffer.getvalue()
 
+    def get_data(self, copy=True):
+        """Return the underlying DataFrame; copy=True protects internal state."""
+        return self._data.copy() if copy else self._data
+
     def convert_type(self, column, dtype, errors="raise"):
-        data = self.get_data().copy()
-
-        if column not in data.columns:
+        """Return a new Dataset with one column converted to *dtype*."""
+        if column not in self._data.columns:
             raise ValueError(f"Column '{column}' does not exist.")
+        frame = self._data.copy()
+        frame[column] = frame[column].astype(dtype, errors=errors)
+        return type(self)(frame, filepath=self._filepath)
 
-        data[column] = data[column].astype(
-            dtype,
-            errors=errors
-        )
-
-        return self.__class__(
-            data,
-            filepath=self._filepath
-        )
-
-    def get_data(self):
-        """Returns the actual DataFrame."""
-        return self._data
+    @property
+    def filepath(self):
+        """Return the source filepath, if known."""
+        return self._filepath
 
     def __len__(self):
-        """Returns the number of rows."""
+        """Return the number of rows."""
         return len(self._data)
 
     def __repr__(self):
-        """Returns a readable representation of the dataset."""
+        """Return a concise representation."""
         return f"Dataset(rows={len(self)}, columns={len(self._data.columns)})"
 
     def __getitem__(self, key):
-        """Allows access to dataset columns."""
-        return self._data[key]
+        """Return a column or subset using pandas indexing semantics."""
+        result = self._data[key]
+        return result.copy() if hasattr(result, "copy") else result
+
+    def __eq__(self, other):
+        """Compare datasets by their tabular contents."""
+        return isinstance(other, Dataset) and self._data.equals(other._data)

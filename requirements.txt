@@ -1,2 +1,5 @@
+# Runtime dependency
 pandas>=2.0
-pytest>=7.0
+
+# Optional Excel export dependency: pip install datajanitor[excel]
+# Development tools: pip install -e ".[dev]"

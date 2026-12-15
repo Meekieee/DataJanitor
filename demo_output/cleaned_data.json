@@ -1,62 +1,68 @@
 [
     {
         "Name": "Michael",
-        "Age": 20,
+        "Age": "20",
         "Course": "Data Science",
-        "Grade": 92
+        "Grade": 92.0
     },
     {
         "Name": "James",
-        "Age": 21,
+        "Age": "21",
         "Course": "Information Technology",
-        "Grade": 85
+        "Grade": 85.0
     },
     {
         "Name": "Claire",
-        "Age": 19,
+        "Age": "19",
         "Course": "Data Science",
-        "Grade": 90
+        "Grade": 90.0
     },
     {
         "Name": "John",
-        "Age": 20,
+        "Age": "20",
         "Course": "Computer Science",
-        "Grade": 78
+        "Grade": 78.0
     },
     {
         "Name": "Sarah",
-        "Age": 21,
+        "Age": "21",
         "Course": "Information Technology",
-        "Grade": 88
+        "Grade": 88.0
     },
     {
         "Name": "Anna",
-        "Age": 19,
+        "Age": "19",
         "Course": "Computer Science",
-        "Grade": 95
+        "Grade": 95.0
     },
     {
         "Name": "Mark",
-        "Age": 22,
+        "Age": "22",
         "Course": "Data Science",
-        "Grade": 80
+        "Grade": 80.0
     },
     {
         "Name": "Jeryl",
-        "Age": 19,
+        "Age": "19",
         "Course": "Data Science",
-        "Grade": 87
+        "Grade": 87.0
     },
     {
         "Name": "Ralph",
-        "Age": 20,
+        "Age": "20",
         "Course": "Data Science",
-        "Grade": 82
+        "Grade": 82.0
     },
     {
         "Name": "Loui",
-        "Age": 21,
+        "Age": "21",
         "Course": "Data Science",
-        "Grade": 85
+        "Grade": 85.0
+    },
+    {
+        "Name": "Amil 20",
+        "Age": "Data Science",
+        "Course": "90",
+        "Grade": NaN
     }
 ]

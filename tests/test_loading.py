@@ -38,13 +38,11 @@ def test_load_csv_handles_quoted_commas_and_unicode(tmp_path):
     assert loaded["name"].iloc[0] == "Doe, Jane"
     assert loaded["city"].iloc[0] == "München"
 
-
 def test_load_csv_headers_only(tmp_path):
     path = tmp_path / "headers.csv"
     path.write_text("name,score\n", encoding="utf-8")
     loaded = Dataset.load_csv(path)
     assert loaded.get_shape() == (0, 2)
-
 
 def test_load_csv_empty_file_rejected(tmp_path):
     path = tmp_path / "empty.csv"

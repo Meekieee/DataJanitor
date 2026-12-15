@@ -56,7 +56,8 @@ class Dataset:
         return buffer.getvalue()
 
     def get_data(self, copy=True):
-        """Return the underlying DataFrame; copy=True protects internal state."""
+        """Return the dataset's DataFrame, as a copy to prevent unintended 
+        modifications to the original data. Set copy=False to access and modify the internal DataFrame directly."""
         return self._data.copy() if copy else self._data
 
     def convert_type(self, column, dtype, errors="raise"):
@@ -77,11 +78,12 @@ class Dataset:
         return len(self._data)
 
     def __repr__(self):
-        """Return a concise representation."""
+        """Return a concise string representation of the Dataset, displaying its total number of rows and columns."""
         return f"Dataset(rows={len(self)}, columns={len(self._data.columns)})"
 
     def __getitem__(self, key):
-        """Return a column or subset using pandas indexing semantics."""
+        """Retrieve a column or subset of the dataset using pandas indexing. 
+        Returns a copy of the result to prevent unintended modifications to the original data."""
         result = self._data[key]
         return result.copy() if hasattr(result, "copy") else result
 

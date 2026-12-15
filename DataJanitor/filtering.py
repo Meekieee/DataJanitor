@@ -7,8 +7,7 @@ class Filter(BaseProcessor):
     """Filter a Dataset and return new Dataset objects."""
     _OPERATORS = {
         "==": operator.eq, "=": operator.eq, "!=": operator.ne,
-        ">": operator.gt, ">=": operator.ge, "<": operator.lt, "<=": operator.le,
-    }
+        ">": operator.gt, ">=": operator.ge, "<": operator.lt, "<=": operator.le,}
 
     def process(self):
         return self.filter_not_null()
